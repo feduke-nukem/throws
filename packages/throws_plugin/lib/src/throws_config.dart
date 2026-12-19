@@ -25,7 +25,7 @@ const _prebuiltRethrows = <String, MembersList>{
   'dart': dartSdkRethrows,
 };
 
-/// User configuration read from throws.yaml at the analysis context root:
+/// User configuration read from throws.yaml at the root of the package:
 ///
 /// ```yaml
 /// throws:
@@ -73,7 +73,9 @@ class ThrowsConfig {
     if (session == null) {
       return const ThrowsConfig();
     }
-    return _cache[session] ??= _load(session.analysisContext.contextRoot.root);
+    return _cache[session] ??= _load(
+      packageRootOf(session.analysisContext.contextRoot.root),
+    );
   }
 
   /// Error type names for [element] from throws.yaml or prebuilt maps.
@@ -147,6 +149,22 @@ String? _memberPath(ExecutableElement executable) {
     return null;
   }
   return '$enclosingName.$name';
+}
+
+/// The nearest folder from [folder] up that holds a `pubspec.yaml`, or
+/// [folder] itself when none does.
+///
+/// An analysis context is rooted at whatever was asked to be analyzed, such
+/// as `lib` in `dart analyze lib`, not always at the package.
+Folder packageRootOf(Folder folder) {
+  for (var current = folder; ; current = current.parent) {
+    if (current.getFile('pubspec.yaml').exists) {
+      return current;
+    }
+    if (current.isRoot) {
+      return folder;
+    }
+  }
 }
 
 ThrowsConfig _load(Folder root) {
