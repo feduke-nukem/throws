@@ -1,3 +1,9 @@
+## 2.1.1
+- Read throws.yaml from the root of the package (the nearest folder with a
+  `pubspec.yaml`) rather than from the root of the analysis context:
+  `dart analyze lib` ignored the file, and with it `track`, `rethrows`,
+  `members` and `include`.
+
 ## 2.1.0
 - Analyze closures as functions of their own.
 - Support `@rethrows` from package:throws 1.1.0: errors of closures and

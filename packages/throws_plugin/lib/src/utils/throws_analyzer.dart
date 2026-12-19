@@ -534,15 +534,13 @@ const _testDirectories = {'test', 'integration_test', 'test_driver'};
 /// Whether [path] is under a test directory of the package that contains it.
 bool _isTestFile(ResourceProvider provider, String path) {
   final context = provider.pathContext;
-  for (var folder = provider.getFile(path).parent; ; folder = folder.parent) {
-    if (provider.getFile(context.join(folder.path, 'pubspec.yaml')).exists) {
-      final relative = context.relative(path, from: folder.path);
-      return _testDirectories.contains(context.split(relative).first);
-    }
-    if (folder.isRoot) {
-      return false;
-    }
+  final folder = provider.getFile(path).parent;
+  final root = packageRootOf(folder);
+  if (!root.getFile('pubspec.yaml').exists) {
+    return false;
   }
+  final relative = context.relative(path, from: root.path);
+  return _testDirectories.contains(context.split(relative).first);
 }
 
 class _DeclarationCollector extends RecursiveAstVisitor<void> {
